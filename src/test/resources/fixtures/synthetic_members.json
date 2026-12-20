@@ -1,0 +1,57 @@
+{
+ "snapshot_date": "2026-12-11",
+ "page": 1,
+ "page_size": 25,
+ "total_pages": 1,
+ "next_page": null,
+ "data": [
+  {
+   "mbr_id": "SYN-FX-000001",
+   "first_name": "Testa",
+   "last_name": "Fixture",
+   "sex": "F",
+   "birth_year": 1944,
+   "preferred_language": "en",
+   "phone": "(555) 010-0001",
+   "care_manager": "Fixture C.",
+   "risk_tier": 4,
+   "open_gaps": ["GSD", "EED"],
+   "last_contact_at": "2026-11-02T09:00:00-06:00",
+   "last_contact_outcome": "reached",
+   "outreach_consent": "granted",
+   "deceased_date": "2026-11-30"
+  },
+  {
+   "mbr_id": "SYN-FX-000002",
+   "first_name": "Probe",
+   "last_name": "Fixture",
+   "sex": "M",
+   "birth_year": 1951,
+   "preferred_language": "es",
+   "phone": "(555) 010-0002",
+   "care_manager": "Fixture C.",
+   "risk_tier": 3,
+   "open_gaps": [],
+   "last_contact_at": null,
+   "last_contact_outcome": null,
+   "outreach_consent": "unknown",
+   "deceased_date": null
+  },
+  {
+   "mbr_id": "SYN-FX-000003",
+   "first_name": "Sample",
+   "last_name": "Fixture",
+   "sex": "F",
+   "birth_year": 1958,
+   "preferred_language": "en",
+   "phone": "(555) 010-0003",
+   "care_manager": "Fixture D.",
+   "risk_tier": 2,
+   "open_gaps": ["GSD"],
+   "last_contact_at": "2026-10-15T14:30:00Z",
+   "last_contact_outcome": "voicemail",
+   "outreach_consent": "granted",
+   "deceased_date": null
+  }
+ ]
+}

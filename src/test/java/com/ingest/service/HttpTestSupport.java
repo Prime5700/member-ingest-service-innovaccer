@@ -26,6 +26,16 @@ final class HttpTestSupport {
 		return send(request(port, path).header("Authorization", authorization).GET().build());
 	}
 
+	static HttpResponse<String> post(int port, String path, String authorization, byte[] body)
+			throws IOException, InterruptedException {
+		var builder = request(port, path).header("Content-Type", "application/json")
+			.POST(HttpRequest.BodyPublishers.ofByteArray(body));
+		if (authorization != null) {
+			builder.header("Authorization", authorization);
+		}
+		return send(builder.build());
+	}
+
 	static String bearer(String key) {
 		return "Bearer " + key;
 	}

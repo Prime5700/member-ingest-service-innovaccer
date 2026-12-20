@@ -48,3 +48,7 @@ app:
   # Only the SHA-256 hash is stored. Set in the environment, never in a file.
   bootstrap-keys: ${BOOTSTRAP_KEYS:}
   readyz-timeout-seconds: 3
+  # Times after this date are kept but flagged, and ignored when picking winners and ranking.
+  as-of-date: ${AS_OF_DATE:2026-12-17}
+  ingest:
+    max-body-bytes: 10485760   # 10 MiB per request

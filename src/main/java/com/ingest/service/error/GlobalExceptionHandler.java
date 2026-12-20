@@ -20,6 +20,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
 	private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+	/** Client errors raised by our own code; the detail is constant text, never request data. */
+	@ExceptionHandler(ApiProblemException.class)
+	public ProblemDetail handleApiProblem(ApiProblemException ex) {
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(ex.status(), ex.getMessage());
+		problem.setTitle(ex.status().getReasonPhrase());
+		problem.setProperty("code", ex.errorCode());
+		return problem;
+	}
+
 	@ExceptionHandler({ DataAccessResourceFailureException.class, TransientDataAccessException.class })
 	public ProblemDetail handleDatabaseUnavailable(Exception ex) {
 		log.warn("Database unavailable: {} at {}", ex.getClass().getSimpleName(), origin(ex));

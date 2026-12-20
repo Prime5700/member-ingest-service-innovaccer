@@ -49,7 +49,7 @@ class HealthAndRootIT {
 				WHERE table_schema = 'public' AND table_name <> 'flyway_schema_history'
 				""").query(String.class).set();
 		assertThat(tables).containsExactlyInAnyOrder("tenants", "api_keys", "ingest_runs", "source_records",
-				"golden_members", "claims", "rejects");
+				"golden_members", "claims", "rejects", "merge_overrides");
 	}
 
 	@Test
