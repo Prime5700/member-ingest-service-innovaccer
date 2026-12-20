@@ -1,0 +1,966 @@
+{
+  "info": {
+    "name": "member-ingest-service (live)",
+    "description": "Requests for every endpoint, in run order. Set the key variables in a Postman Environment (mark them secret); never commit them. Requests capture golden_id and next_cursor automatically. See README.md, \"Try it in Postman\".",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Liveness and root",
+      "item": [
+        {
+          "name": "GET / (root page)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Static landing page. Public.",
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": []
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /healthz",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Liveness, no DB. Public.",
+            "url": {
+              "raw": "{{base_url}}/healthz",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "healthz"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /readyz",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Readiness: SELECT 1 with a 3 s deadline. 503 DOWN while Neon wakes, so retry once. Public.",
+            "url": {
+              "raw": "{{base_url}}/readyz",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "readyz"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Load data (ingest key)",
+      "item": [
+        {
+          "name": "Ingest members (2-record example)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "For the full test, replace the body with the entire contents of data/members_page_N.json (N = 1..5), sending each in turn. ?source=export is required (1-64 chars a-z0-9_-). Body: snapshot_date YYYY-MM-DD and a data[] array.",
+            "url": {
+              "raw": "{{base_url}}/v1/ingest/members?source=export",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "ingest",
+                "members"
+              ],
+              "query": [
+                {
+                  "key": "source",
+                  "value": "export"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{ingest_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"snapshot_date\": \"2026-12-11\",\n  \"data\": [\n    {\n      \"mbr_id\": \"SYN-M-916766\",\n      \"first_name\": \"Kenji\",\n      \"last_name\": \"Cordova\",\n      \"sex\": \"M\",\n      \"birth_year\": 1949,\n      \"preferred_language\": \"en\",\n      \"phone\": \"(404) 555-0175\",\n      \"care_manager\": \"Dube N.\",\n      \"risk_tier\": 4,\n      \"open_gaps\": [\n        \"BCS-E\"\n      ],\n      \"last_contact_at\": \"2026-09-23T10:28:00-06:00\",\n      \"last_contact_outcome\": \"no_answer\",\n      \"outreach_consent\": \"granted\",\n      \"deceased_date\": null\n    },\n    {\n      \"mbr_id\": \"SYN-M-431064\",\n      \"first_name\": \"Guadalupe\",\n      \"last_name\": \"Underhill\",\n      \"sex\": \"F\",\n      \"birth_year\": 1953,\n      \"preferred_language\": \"es\",\n      \"phone\": \"(404) 555-0131\",\n      \"care_manager\": \"Engström K.\",\n      \"risk_tier\": 1,\n      \"open_gaps\": [\n        \"BCS-E\",\n        \"EED\"\n      ],\n      \"last_contact_at\": \"2026-08-31T18:16:00-05:00\",\n      \"last_contact_outcome\": \"voicemail\",\n      \"outreach_consent\": \"unknown\",\n      \"deceased_date\": null\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ingest claims (2-record example)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "For the full test, replace the body with the entire contents of data/recent_claims.json. ?source=claims.",
+            "url": {
+              "raw": "{{base_url}}/v1/ingest/claims?source=claims",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "ingest",
+                "claims"
+              ],
+              "query": [
+                {
+                  "key": "source",
+                  "value": "claims"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{ingest_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": [\n    {\n      \"mbr_id\": \"SYN-M-576427\",\n      \"code\": \"AWV\",\n      \"service_date\": \"2026-11-05\",\n      \"received_date\": \"2026-12-05\",\n      \"note\": \"informational\"\n    },\n    {\n      \"mbr_id\": \"SYN-M-026924\",\n      \"code\": \"BCS-E\",\n      \"service_date\": \"2026-12-12\",\n      \"received_date\": \"2026-12-13\",\n      \"note\": \"closes_gap\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Re-load (idempotent)",
+      "item": [
+        {
+          "name": "Re-load members page 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Paste ALL of data/members_page_1.json again (after loading pages 1-5). Expect inserted 0 and unchanged 25: ingest is idempotent.",
+            "url": {
+              "raw": "{{base_url}}/v1/ingest/members?source=export",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "ingest",
+                "members"
+              ],
+              "query": [
+                {
+                  "key": "source",
+                  "value": "export"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{ingest_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"snapshot_date\": \"2026-12-11\",\n  \"data\": [\n    {\n      \"mbr_id\": \"SYN-M-916766\",\n      \"first_name\": \"Kenji\",\n      \"last_name\": \"Cordova\",\n      \"sex\": \"M\",\n      \"birth_year\": 1949,\n      \"preferred_language\": \"en\",\n      \"phone\": \"(404) 555-0175\",\n      \"care_manager\": \"Dube N.\",\n      \"risk_tier\": 4,\n      \"open_gaps\": [\n        \"BCS-E\"\n      ],\n      \"last_contact_at\": \"2026-09-23T10:28:00-06:00\",\n      \"last_contact_outcome\": \"no_answer\",\n      \"outreach_consent\": \"granted\",\n      \"deceased_date\": null\n    },\n    {\n      \"mbr_id\": \"SYN-M-431064\",\n      \"first_name\": \"Guadalupe\",\n      \"last_name\": \"Underhill\",\n      \"sex\": \"F\",\n      \"birth_year\": 1953,\n      \"preferred_language\": \"es\",\n      \"phone\": \"(404) 555-0131\",\n      \"care_manager\": \"Engström K.\",\n      \"risk_tier\": 1,\n      \"open_gaps\": [\n        \"BCS-E\",\n        \"EED\"\n      ],\n      \"last_contact_at\": \"2026-08-31T18:16:00-05:00\",\n      \"last_contact_outcome\": \"voicemail\",\n      \"outreach_consent\": \"unknown\",\n      \"deceased_date\": null\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"nothing inserted\", () => pm.expect(pm.response.json().inserted).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Lookup (reader key)",
+      "item": [
+        {
+          "name": "Lookup SYN-M-250569",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "mbr_id goes in the body, never the URL; source is optional. After loading all data, expect BCS-E closed (by the 2026-12-12 claim). Saves {{golden_id}}.",
+            "url": {
+              "raw": "{{base_url}}/v1/members/lookup",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "members",
+                "lookup"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{reader_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mbr_id\": \"SYN-M-250569\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.collectionVariables.set(\"golden_id\", b.golden_id);",
+                  "pm.test(\"BCS-E closed\", () => pm.expect(b.gaps.find(g => g.code === \"BCS-E\").status).to.eql(\"closed\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lookup SYN-M-026924 (same golden)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Nickname pair of SYN-M-250569 (Peggy/Margaret): expect the same golden_id.",
+            "url": {
+              "raw": "{{base_url}}/v1/members/lookup",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "members",
+                "lookup"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{reader_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mbr_id\": \"SYN-M-026924\",\n  \"source\": \"export\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"same golden_id\", () => pm.expect(pm.response.json().golden_id).to.eql(pm.collectionVariables.get(\"golden_id\")));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Get and search (reader key)",
+      "item": [
+        {
+          "name": "GET member by golden id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Path holds only the opaque golden UUID.",
+            "url": {
+              "raw": "{{base_url}}/v1/members/{{golden_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "members",
+                "{{golden_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{reader_key}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search by care manager (page 1)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "care_manager required; limit 1-200 (default 50); cursor optional. Saves {{next_cursor}}.",
+            "url": {
+              "raw": "{{base_url}}/v1/members/search",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "members",
+                "search"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{reader_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"care_manager\": \"Huang J.\",\n  \"limit\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"next_cursor\", pm.response.json().next_cursor || \"\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search by care manager (next page)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Uses {{next_cursor}} from page 1. next_cursor is null on the last page.",
+            "url": {
+              "raw": "{{base_url}}/v1/members/search",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "members",
+                "search"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{reader_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"care_manager\": \"Huang J.\",\n  \"limit\": 10,\n  \"cursor\": \"{{next_cursor}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Priority list (reader key)",
+      "item": [
+        {
+          "name": "Priority call list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Body optional: care_manager, limit (1-200). total counts every eligible member: 98 with the data/ files.",
+            "url": {
+              "raw": "{{base_url}}/v1/outreach/priority",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "outreach",
+                "priority"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{reader_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"limit\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"total is 98\", () => pm.expect(pm.response.json().total).to.eql(98));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Admin status (admin key, Basic auth)",
+      "item": [
+        {
+          "name": "Admin status (JSON)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "HTTP Basic: username ignored, password = admin key. Totals, runs, rejects, conflicts, flags and overrides for the key's tenant.",
+            "url": {
+              "raw": "{{base_url}}/admin/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "admin",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_key}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin status (HTML)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "description": "Accept: text/html returns the plain server-rendered page.",
+            "url": {
+              "raw": "{{base_url}}/admin/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "admin",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_key}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. Errors",
+      "item": [
+        {
+          "name": "401 - no key",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "No Authorization header. Expect 401 problem+json.",
+            "url": {
+              "raw": "{{base_url}}/v1/members/lookup",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "members",
+                "lookup"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mbr_id\": \"SYN-M-250569\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "403 - reader key on ingest",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "A reader key on an ingest endpoint. Expect 403; nothing is stored.",
+            "url": {
+              "raw": "{{base_url}}/v1/ingest/members?source=export",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "ingest",
+                "members"
+              ],
+              "query": [
+                {
+                  "key": "source",
+                  "value": "export"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{reader_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"snapshot_date\": \"2026-12-11\",\n  \"data\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - other tenant's record",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "A reader key of a second tenant on this tenant's golden id. Expect 404 not_found, the same as an unknown id.",
+            "url": {
+              "raw": "{{base_url}}/v1/members/{{golden_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "members",
+                "{{golden_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tenant_b_reader_key}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - invalid body (missing mbr_id)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Read-only. Expect 400 with code missing_mbr_id.",
+            "url": {
+              "raw": "{{base_url}}/v1/members/lookup",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "members",
+                "lookup"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{reader_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://member-ingest-service-innovaccer.ankitkumar.click"
+    },
+    {
+      "key": "ingest_key",
+      "value": ""
+    },
+    {
+      "key": "reader_key",
+      "value": ""
+    },
+    {
+      "key": "admin_key",
+      "value": ""
+    },
+    {
+      "key": "tenant_b_reader_key",
+      "value": ""
+    },
+    {
+      "key": "golden_id",
+      "value": ""
+    },
+    {
+      "key": "next_cursor",
+      "value": ""
+    }
+  ]
+}

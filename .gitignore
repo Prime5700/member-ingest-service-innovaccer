@@ -40,3 +40,6 @@ build/
 
 ### Session handoff notes ###
 HANDOFF.md
+
+### Local manual-testing notes ###
+postman-curls.local.md
