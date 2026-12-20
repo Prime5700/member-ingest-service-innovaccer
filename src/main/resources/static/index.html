@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Member ingest service</title>
+<style>
+  :root { color-scheme: light dark; --muted: #6b7280; --line: #d1d5db; }
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.4rem; margin-bottom: .25rem; }
+  p.sub { color: var(--muted); margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; margin: .5rem 0 1.5rem; }
+  th, td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  code { font-size: .9em; }
+  .up { color: #15803d; font-weight: 600; } .down { color: #b91c1c; font-weight: 600; } .wait { color: var(--muted); }
+</style>
+</head>
+<body>
+<h1>Member ingest-and-merge service</h1>
+<p class="sub">Synthetic data only. This page shows no member data.</p>
+
+<h2>Status</h2>
+<table>
+  <tr><th>Service (<code>/healthz</code>)</th><td id="live" class="wait">checking…</td></tr>
+  <tr><th>Database (<code>/readyz</code>)</th><td id="ready" class="wait">checking…</td></tr>
+</table>
+
+<h2>API</h2>
+<p>Send <code>Authorization: Bearer &lt;key&gt;</code>. The tenant comes from the key.
+Identifying data goes in request bodies, never in URLs. Errors are
+<code>application/problem+json</code>: 401 missing or invalid key, 403 wrong role, 404 not found or another tenant's record.</p>
+<table>
+  <tr><th>Endpoint</th><th>Role</th><th>Purpose</th></tr>
+  <tr><td><code>POST /v1/ingest/members?source=…</code></td><td>ingest</td><td>Ingest one member export page. Idempotent.</td></tr>
+  <tr><td><code>POST /v1/ingest/claims?source=…</code></td><td>ingest</td><td>Ingest a claims file. Idempotent.</td></tr>
+  <tr><td><code>POST /v1/members/lookup</code></td><td>reader</td><td>Body <code>{"mbr_id": …}</code>. Any of a person's source IDs returns the same golden record.</td></tr>
+  <tr><td><code>GET /v1/members/{golden_id}</code></td><td>reader</td><td>Golden record by opaque internal ID.</td></tr>
+  <tr><td><code>POST /v1/members/search</code></td><td>reader</td><td>By care manager, paginated.</td></tr>
+  <tr><td><code>POST /v1/outreach/priority</code></td><td>reader</td><td>Prioritised call list, optional care manager.</td></tr>
+  <tr><td><code>GET /admin/status</code></td><td>admin</td><td>HTTP Basic, admin key as password. Ingest runs, counts, rejects.</td></tr>
+  <tr><td><code>GET /healthz</code>, <code>GET /readyz</code></td><td>none</td><td>Liveness (no database) and readiness (database).</td></tr>
+</table>
+
+<script>
+  async function check(path, id) {
+    const el = document.getElementById(id);
+    try {
+      const r = await fetch(path, { cache: "no-store" });
+      el.textContent = r.ok ? "UP" : "DOWN (" + r.status + ")";
+      el.className = r.ok ? "up" : "down";
+    } catch (e) {
+      el.textContent = "unreachable"; el.className = "down";
+    }
+  }
+  check("/healthz", "live");
+  check("/readyz", "ready");
+</script>
+</body>
+</html>

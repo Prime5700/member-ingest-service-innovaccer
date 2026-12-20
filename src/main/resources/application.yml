@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: member-ingest-service
+
+  # All connection settings come from the environment. No credentials live in this file.
+  # DB_URL is Neon's POOLED url (…-pooler…) with sslmode=require.
+  datasource:
+    url: ${DB_URL:}
+    username: ${DB_USERNAME:}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 0              # hold no idle connections, so Neon can scale to zero
+      idle-timeout: 120000         # 2 min
+      max-lifetime: 300000         # 5 min, shorter than Neon's idle cutoff
+      connection-timeout: 45000    # 45 s: Neon can take ~30 s to wake from suspend
+      validation-timeout: 5000
+
+  # Flyway uses Neon's DIRECT url. Set SPRING_FLYWAY_URL / SPRING_FLYWAY_USER /
+  # SPRING_FLYWAY_PASSWORD in the environment; when unset, Flyway reuses the datasource.
+  flyway:
+    enabled: true
+    connect-retries: 6             # extra margin while Neon wakes on first boot
+    connect-retries-interval: 5s
+
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework   # trust Render's proxy for https + client IP
+  shutdown: graceful
+  error:
+    include-stacktrace: never
+    include-message: never
+    include-binding-errors: never
+    include-exception: false
+  tomcat:
+    threads:
+      max: 50
+
+app:
+  # Raw keys to ensure exist at startup: "tenant:role:key" entries separated by ';'.
+  # Only the SHA-256 hash is stored. Set in the environment, never in a file.
+  bootstrap-keys: ${BOOTSTRAP_KEYS:}
+  readyz-timeout-seconds: 3

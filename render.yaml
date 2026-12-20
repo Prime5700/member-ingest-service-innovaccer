@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: member-ingest-service-innovaccer
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz        # no DB call, so a sleeping Neon never fails it
+    autoDeploy: true
+    envVars:
+      # Enter values in the Render dashboard. sync: false keeps them out of this file.
+      - key: DB_URL                  # Neon POOLED url, jdbc:postgresql://…-pooler…/db?sslmode=require
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: SPRING_FLYWAY_URL       # Neon DIRECT url (no -pooler), sslmode=require
+        sync: false
+      - key: SPRING_FLYWAY_USER
+        sync: false
+      - key: SPRING_FLYWAY_PASSWORD
+        sync: false
+      - key: BOOTSTRAP_KEYS          # tenant:role:key;… keys >= 32 random chars
+        sync: false

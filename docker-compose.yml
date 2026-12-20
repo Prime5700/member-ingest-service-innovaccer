@@ -1,0 +1,35 @@
+# Local development only. These credentials are throwaway values for a local container.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:-localdev}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    mem_limit: 512m
+    environment:
+      PORT: 8080
+      DB_URL: jdbc:postgresql://db:5432/app
+      DB_USERNAME: app
+      DB_PASSWORD: ${LOCAL_DB_PASSWORD:-localdev}
+      BOOTSTRAP_KEYS: ${BOOTSTRAP_KEYS:-}
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
