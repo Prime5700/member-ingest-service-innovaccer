@@ -7,7 +7,8 @@ import java.util.UUID;
 
 /** One person, built from all of their source records and claims. Never patched. */
 public record GoldenRecord(UUID goldenId, List<SourceKey> members, MatchReason matchReason, String firstNameKey,
-		String lastNameKey, int birthYear, String phoneKey, String careManager, Integer riskTier, List<Gap> gaps,
+		String lastNameKey, int birthYear, String phoneKey, String displayName, String phone,
+		String preferredLanguage, String careManager, Integer riskTier, List<Gap> gaps,
 		OffsetDateTime lastContactAt, String lastContactOutcome, Consent consent, LocalDate deceasedDate,
 		boolean contactable, String contactBlockReason, List<Flag> flags, List<Conflict> conflicts) {
 

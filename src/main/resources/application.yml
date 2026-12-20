@@ -52,3 +52,7 @@ app:
   as-of-date: ${AS_OF_DATE:2026-12-17}
   ingest:
     max-body-bytes: 10485760   # 10 MiB per request
+  # Call list order: criteria applied in turn, then golden_id. Change here, not in code.
+  priority:
+    order: [RISK_TIER, OPEN_GAPS, STALENESS]
+    higher-tier-is-higher-risk: true    # tier 4 is the highest risk (assumption, see SPEC)

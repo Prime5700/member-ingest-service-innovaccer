@@ -84,6 +84,21 @@ public class MergeRepository {
 			.list();
 	}
 
+	public List<String> allMbrIds(UUID tenantId) {
+		return jdbc.sql("SELECT DISTINCT mbr_id FROM source_records WHERE tenant_id = :t")
+			.param("t", tenantId)
+			.query(String.class)
+			.list();
+	}
+
+	/** Tenants that have golden records written by an older GoldenRecordBuilder. */
+	public List<UUID> tenantsWithStaleGoldens(int currentVersion) {
+		return jdbc.sql("SELECT DISTINCT tenant_id FROM golden_members WHERE builder_version < :v")
+			.param("v", currentVersion)
+			.query(UUID.class)
+			.list();
+	}
+
 	/** Active overrides that mention any of the given mbr_ids. */
 	public List<MergeOverride> loadOverrides(UUID tenantId, Set<String> mbrIds) {
 		if (mbrIds.isEmpty()) {
@@ -136,6 +151,10 @@ public class MergeRepository {
 				.addValue("last", g.lastNameKey())
 				.addValue("birth", g.birthYear())
 				.addValue("phone", g.phoneKey())
+				.addValue("name", g.displayName())
+				.addValue("callPhone", g.phone())
+				.addValue("lang", g.preferredLanguage())
+				.addValue("version", GoldenRecordBuilder.VERSION)
 				.addValue("cm", g.careManager())
 				.addValue("cmKey", MatchKeys.careManager(g.careManager()))
 				.addValue("tier", g.riskTier())
@@ -161,10 +180,10 @@ public class MergeRepository {
 				INSERT INTO golden_members (golden_id, tenant_id, first_name_key, last_name_key, birth_year,
 				    phone_key, care_manager, care_manager_key, risk_tier, gaps, last_contact_at,
 				    last_contact_outcome, outreach_consent, deceased_date, contactable, contact_block_reason,
-				    flags, conflicts, rebuilt_at)
+				    flags, conflicts, display_name, phone, preferred_language, builder_version, rebuilt_at)
 				VALUES (:id, :t, :first, :last, :birth, :phone, :cm, :cmKey, :tier, CAST(:gaps AS jsonb),
 				    :contactAt, :outcome, :consent, :deceased, :contactable, :block, CAST(:flags AS jsonb),
-				    CAST(:conflicts AS jsonb), now())
+				    CAST(:conflicts AS jsonb), :name, :callPhone, :lang, :version, now())
 				""", goldenRows.toArray(MapSqlParameterSource[]::new));
 		named.batchUpdate("""
 				UPDATE source_records SET golden_id = :g, match_reason = :r

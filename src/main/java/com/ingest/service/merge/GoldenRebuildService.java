@@ -87,6 +87,13 @@ public class GoldenRebuildService {
 		return new Outcome(built.size(), Math.max(0, sharedAfter - sharedBefore));
 	}
 
+	/** Rebuilds every golden record of a tenant, e.g. after a GoldenRecordBuilder change. */
+	@Transactional
+	public Outcome rebuildTenant(UUID tenantId) {
+		repository.lockTenant(tenantId);
+		return rebuild(tenantId, new HashSet<>(repository.allMbrIds(tenantId)), Set.of());
+	}
+
 	/** Re-applies overrides for these members now, e.g. after a reviewer adds one. */
 	@Transactional
 	public Outcome rebuildNow(UUID tenantId, Set<String> mbrIds) {

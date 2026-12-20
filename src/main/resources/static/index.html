@@ -33,10 +33,10 @@ Identifying data goes in request bodies, never in URLs. Errors are
   <tr><th>Endpoint</th><th>Role</th><th>Purpose</th></tr>
   <tr><td><code>POST /v1/ingest/members?source=…</code></td><td>ingest</td><td>Ingest one member export page. Idempotent.</td></tr>
   <tr><td><code>POST /v1/ingest/claims?source=…</code></td><td>ingest</td><td>Ingest a claims file. Idempotent.</td></tr>
-  <tr><td><code>POST /v1/members/lookup</code></td><td>reader</td><td>Body <code>{"mbr_id": …}</code>. Any of a person's source IDs returns the same golden record.</td></tr>
+  <tr><td><code>POST /v1/members/lookup</code></td><td>reader</td><td>Body <code>{"mbr_id": …, "source": optional}</code>. Any of a person's source IDs returns the same golden record. 409 if two people share the ID across sources: send <code>source</code>.</td></tr>
   <tr><td><code>GET /v1/members/{golden_id}</code></td><td>reader</td><td>Golden record by opaque internal ID.</td></tr>
-  <tr><td><code>POST /v1/members/search</code></td><td>reader</td><td>By care manager, paginated.</td></tr>
-  <tr><td><code>POST /v1/outreach/priority</code></td><td>reader</td><td>Prioritised call list, optional care manager.</td></tr>
+  <tr><td><code>POST /v1/members/search</code></td><td>reader</td><td>Body <code>{"care_manager": …, "limit": 1-200, "cursor": from next_cursor}</code>. Case and accents ignored.</td></tr>
+  <tr><td><code>POST /v1/outreach/priority</code></td><td>reader</td><td>Body optional: <code>{"care_manager": …, "limit": 1-200}</code>. Contactable members with open gaps: risk tier, open gaps, longest since contact.</td></tr>
   <tr><td><code>GET /admin/status</code></td><td>admin</td><td>HTTP Basic, admin key as password. Ingest runs, counts, rejects.</td></tr>
   <tr><td><code>GET /healthz</code>, <code>GET /readyz</code></td><td>none</td><td>Liveness (no database) and readiness (database).</td></tr>
 </table>

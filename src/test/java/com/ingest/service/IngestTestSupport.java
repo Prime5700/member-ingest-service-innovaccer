@@ -40,16 +40,18 @@ final class IngestTestSupport {
 	private IngestTestSupport() {
 	}
 
-	/** A new tenant with its own throwaway ingest key, so each test starts empty. */
-	record Tenant(UUID id, String ingestKey) {
+	/** A new tenant with its own throwaway ingest and reader keys, so each test starts empty. */
+	record Tenant(UUID id, String ingestKey, String readerKey) {
 	}
 
 	static Tenant newTenant(ApiKeyRepository keys, JdbcClient jdbc) {
 		String name = "it-" + UUID.randomUUID();
 		String key = "it-ingest-" + UUID.randomUUID();
+		String reader = "it-reader-" + UUID.randomUUID();
 		keys.ensureKey(name, Role.INGEST, ApiKeyHasher.hash(key));
+		keys.ensureKey(name, Role.READER, ApiKeyHasher.hash(reader));
 		UUID id = jdbc.sql("SELECT id FROM tenants WHERE name = :n").param("n", name).query(UUID.class).single();
-		return new Tenant(id, key);
+		return new Tenant(id, key, reader);
 	}
 
 	static byte[] dataFile(String name) throws IOException {

@@ -41,6 +41,12 @@ import com.ingest.service.merge.GoldenRecord.Gap;
  */
 public final class GoldenRecordBuilder {
 
+	/**
+	 * Bump whenever the output of this class changes: rows written by an older version are
+	 * rebuilt at startup. 2 = slice 3 (display name, phone, preferred language).
+	 */
+	public static final int VERSION = 2;
+
 	private final LocalDate asOfDate;
 
 	/** Start of the day after the as-of date, UTC. Instants at or after this are "future". */
@@ -152,7 +158,8 @@ public final class GoldenRecordBuilder {
 		addConflict(conflicts, "outreach_consent", currentVersions, m -> m.consent().dbValue());
 
 		return new GoldenRecord(goldenId, cluster.members(), cluster.reason(), MatchKeys.firstName(w.firstName()),
-				MatchKeys.name(w.lastName()), w.birthYear(), MatchKeys.phone(w.phone()), w.careManager(),
+				MatchKeys.name(w.lastName()), w.birthYear(), MatchKeys.phone(w.phone()),
+				w.firstName() + " " + w.lastName(), w.phone(), w.preferredLanguage(), w.careManager(),
 				w.riskTier(), gaps, w.lastContactAt(), w.lastContactOutcome(), consent, deceased, blockReason == null,
 				blockReason, sortedFlags(flags), List.copyOf(conflicts));
 	}

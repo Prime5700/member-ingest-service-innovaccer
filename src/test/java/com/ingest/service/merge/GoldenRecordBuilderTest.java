@@ -55,6 +55,15 @@ class GoldenRecordBuilderTest {
 	}
 
 	@Test
+	void callDetailsComeFromTheWinningRecord() {
+		var r = one(m("SYN-T-2").first("Bill").phone("(404) 555-0100").contact("2026-10-01T00:00:00Z").v(),
+				m("SYN-T-1").first("William").phone("404-555-0100").contact("2026-11-01T00:00:00Z").v());
+		assertThat(r.displayName()).isEqualTo("William Lopez");
+		assertThat(r.phone()).isEqualTo("404-555-0100");
+		assertThat(r.preferredLanguage()).isEqualTo("en");
+	}
+
+	@Test
 	void nullContactLosesToAnyContact() {
 		var r = one(m("SYN-T-1").cm("Never").contact(null).v(), m("SYN-T-2").cm("Contacted").v());
 		assertThat(r.careManager()).isEqualTo("Contacted");
