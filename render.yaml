@@ -23,3 +23,5 @@ services:
         sync: false
       - key: BOOTSTRAP_KEYS          # tenant:role:key;… keys >= 32 random chars
         sync: false
+      - key: LOG_FORMAT              # ecs = JSON log lines
+        value: ecs

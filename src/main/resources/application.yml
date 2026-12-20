@@ -30,6 +30,13 @@ spring:
     problemdetails:
       enabled: true
 
+# LOG_FORMAT=ecs gives one JSON object per line (with request_id, tenant_id, run_id).
+# Unset: plain text, for local runs. Built into Spring Boot: no extra dependency.
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:}
+
 server:
   port: ${PORT:8080}
   forward-headers-strategy: framework   # trust Render's proxy for https + client IP

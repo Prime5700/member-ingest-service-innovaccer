@@ -54,6 +54,7 @@ public class BearerKeyFilter extends OncePerRequestFilter {
 		var context = SecurityContextHolder.createEmptyContext();
 		context.setAuthentication(auth);
 		SecurityContextHolder.setContext(context);
+		org.slf4j.MDC.put(com.ingest.service.logging.LogContext.TENANT_ID, principal.tenantId().toString());
 		chain.doFilter(request, response);
 	}
 

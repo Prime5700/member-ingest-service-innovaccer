@@ -9,11 +9,13 @@ import java.util.regex.Pattern;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import com.ingest.service.error.ApiProblemException;
+import com.ingest.service.logging.LogContext;
 import com.ingest.service.merge.CanonicalJson;
 import com.ingest.service.merge.ClaimRecordParser;
 import com.ingest.service.merge.GoldenRebuildService;
@@ -97,6 +99,7 @@ public class IngestService {
 	private IngestResult members(UUID tenantId, String source, String fileHash, JsonNode data, LocalDate snapshot) {
 		merge.lockTenant(tenantId);
 		UUID runId = ingest.createRun(tenantId, IngestKind.MEMBERS, source, fileHash);
+		MDC.put(LogContext.RUN_ID, runId.toString());
 		int inserted = 0;
 		int unchanged = 0;
 		int rejected = 0;
@@ -136,6 +139,7 @@ public class IngestService {
 	private IngestResult claims(UUID tenantId, String source, String fileHash, JsonNode data) {
 		merge.lockTenant(tenantId);
 		UUID runId = ingest.createRun(tenantId, IngestKind.CLAIMS, source, fileHash);
+		MDC.put(LogContext.RUN_ID, runId.toString());
 		int inserted = 0;
 		int unchanged = 0;
 		int combined = 0;
@@ -197,6 +201,7 @@ public class IngestService {
 	private void recordFailure(UUID tenantId, IngestKind kind, String source, String fileHash, String errorCode) {
 		try {
 			UUID runId = tx.execute(s -> ingest.recordFailedRun(tenantId, kind, source, fileHash, errorCode));
+			MDC.put(LogContext.RUN_ID, String.valueOf(runId));
 			log.warn("Ingest run {} failed: kind={} source={} error={}", runId, kind.dbValue(), source, errorCode);
 		}
 		catch (RuntimeException ex) {
