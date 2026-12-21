@@ -122,7 +122,7 @@ has a request for every endpoint, in the order to run them. It contains no keys.
 
    `golden_id` and `next_cursor` are filled in by the requests themselves.
 3. **Run the folders in order:** health, load data, re-load, lookup, get and search,
-   priority, admin status, errors. The collection has no tenant of its own, so you need
+   priority, today's 20, admin status, errors. The collection has no tenant of its own, so you need
    keys for a deployment you run (the live service's keys are not public).
    `/admin/status` uses Basic Auth (any username, admin key as password); the collection
    sets that up.

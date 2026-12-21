@@ -624,7 +624,215 @@
       ]
     },
     {
-      "name": "7. Admin status (admin key, Basic auth)",
+      "name": "7. Today's 20 (reader key)",
+      "item": [
+        {
+          "name": "Today's 20 - all care managers",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Top 20 contactable members with open gaps per care manager, with base score, deadline boost and final score. The checks follow the boost settings in the response, so they pass with the boost on or off.",
+            "url": {
+              "raw": "{{base_url}}/v1/outreach/todays-20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "outreach",
+                "todays-20"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{reader_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json();",
+                  "const members = list.care_managers.flatMap(g => g.members);",
+                  "pm.test(\"lists at least one member\", () => pm.expect(members).to.not.be.empty);",
+                  "pm.test(\"at most 20 per care manager, ranked from 1\", () => list.care_managers.forEach(g => {",
+                  "  pm.expect(g.members.length).to.eql(Math.min(20, g.eligible));",
+                  "  g.members.forEach((m, i) => pm.expect(m.rank).to.eql(i + 1));",
+                  "}));",
+                  "pm.test(\"no revoked, deceased or zero-gap members\", () => members.forEach(m => {",
+                  "  pm.expect(m.contactable).to.be.true;",
+                  "  pm.expect(m.deceased).to.be.false;",
+                  "  pm.expect(m.outreach_consent).to.not.eql(\"revoked\");",
+                  "  pm.expect(m.open_gaps).to.not.be.empty;",
+                  "}));",
+                  "pm.test(\"days run from the run date to 31 December of the measure year\", () => members.forEach(m => {",
+                  "  const days = (Date.UTC(m.measure_year, 11, 31) - Date.parse(list.run_date)) / 86400000;",
+                  "  pm.expect(m.days_to_measure_year_end).to.eql(days);",
+                  "}));",
+                  "pm.test(\"boost applies only when enabled and inside the window\", () => members.forEach(m => {",
+                  "  const days = m.days_to_measure_year_end;",
+                  "  pm.expect(m.boost_applied).to.eql(list.boost_enabled && days >= 0 && days <= list.deadline_window_days);",
+                  "}));",
+                  "pm.test(\"final score is base score, times the multiplier when boosted\", () => members.forEach(m => {",
+                  "  const expected = m.base_score * (m.boost_applied ? list.boost_multiplier : 1);",
+                  "  pm.expect(m.final_score).to.be.closeTo(expected, 0.000001);",
+                  "}));",
+                  "pm.test(\"highest final score first in each group\", () => list.care_managers.forEach(g =>",
+                  "  g.members.slice(1).forEach((m, i) => pm.expect(g.members[i].final_score).to.be.at.least(m.final_score))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Today's 20 - one care manager",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Body optional: care_manager. Also checks the order against /v1/outreach/priority: with every gap in the same measure year, the boost must not change it.",
+            "url": {
+              "raw": "{{base_url}}/v1/outreach/todays-20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "outreach",
+                "todays-20"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{reader_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"care_manager\": \"engstrom k.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const groups = pm.response.json().care_managers;",
+                  "pm.test(\"only that care manager, ignoring case and accents\", () =>",
+                  "  pm.expect(groups.map(g => g.care_manager)).to.eql([\"Engström K.\"]));",
+                  "const members = groups.flatMap(g => g.members);",
+                  "pm.sendRequest({",
+                  "  url: pm.variables.replaceIn(\"{{base_url}}/v1/outreach/priority\"),",
+                  "  method: \"POST\",",
+                  "  header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.variables.get(\"reader_key\") },",
+                  "  body: { mode: \"raw\", raw: JSON.stringify({ care_manager: \"engstrom k.\", limit: 20 }) }",
+                  "}, (err, res) => pm.test(\"same order as the priority list while all gaps share one measure year\", () => {",
+                  "  pm.expect(err).to.be.null;",
+                  "  pm.expect(new Set(members.map(m => m.measure_year)).size).to.eql(1);",
+                  "  pm.expect(members.map(m => m.golden_id)).to.eql(res.json().items.map(m => m.golden_id));",
+                  "}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "403 - ingest key on today's 20",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "An ingest key on a reader endpoint. Expect 403.",
+            "url": {
+              "raw": "{{base_url}}/v1/outreach/todays-20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "outreach",
+                "todays-20"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{ingest_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. Admin status (admin key, Basic auth)",
       "item": [
         {
           "name": "Admin status (JSON)",
@@ -727,7 +935,7 @@
       ]
     },
     {
-      "name": "8. Errors",
+      "name": "9. Errors",
       "item": [
         {
           "name": "401 - no key",

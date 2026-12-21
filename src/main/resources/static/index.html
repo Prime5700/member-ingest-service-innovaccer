@@ -37,6 +37,7 @@ Identifying data goes in request bodies, never in URLs. Errors are
   <tr><td><code>GET /v1/members/{golden_id}</code></td><td>reader</td><td>Golden record by opaque internal ID.</td></tr>
   <tr><td><code>POST /v1/members/search</code></td><td>reader</td><td>Body <code>{"care_manager": …, "limit": 1-200, "cursor": from next_cursor}</code>. Case and accents ignored.</td></tr>
   <tr><td><code>POST /v1/outreach/priority</code></td><td>reader</td><td>Body optional: <code>{"care_manager": …, "limit": 1-200}</code>. Contactable members with open gaps: risk tier, open gaps, longest since contact.</td></tr>
+  <tr><td><code>POST /v1/outreach/todays-20</code></td><td>reader</td><td>Body optional: <code>{"care_manager": …}</code>. Top 20 contactable members with open gaps per care manager, with base score, deadline boost and final score.</td></tr>
   <tr><td><code>GET /admin/status</code></td><td>admin</td><td>HTTP Basic, admin key as password. Ingest runs, counts, rejects.</td></tr>
   <tr><td><code>GET /healthz</code>, <code>GET /readyz</code></td><td>none</td><td>Liveness (no database) and readiness (database).</td></tr>
 </table>
