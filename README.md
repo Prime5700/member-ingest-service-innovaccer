@@ -136,8 +136,51 @@ nickname IDs give the same `golden_id`, BCS-E is closed, and the priority total 
 
 ## Deploy
 
-Render, Docker runtime, `render.yaml`. Set these in the Render dashboard, never in a
-file. See [`.env.example`](.env.example).
+Render free tier, running a **GraalVM native image** ([`Dockerfile.native`](Dockerfile.native)).
+On Render's 0.1 CPU the JVM build took about 134 s to start; the native image starts in
+about 3 s and uses about 70 MB of RAM instead of about 180 MB. The native build needs about
+5 GB of RAM, more than Render's builders give, so it is built locally and pushed to a
+public Docker Hub repo. Render only pulls it (`runtime: image` in [`render.yaml`](render.yaml)).
+The image holds no secrets: everything comes from environment variables.
+
+**1. Build** (Docker with at least 8 GB of memory; about 5 minutes):
+
+```
+docker build -f Dockerfile.native -t member-ingest-native .
+```
+
+**2. Smoke-test against Neon** with Render's limits. Put the variables below in a
+git-ignored `.env.native` (`KEY=value`, no quotes):
+
+```
+docker run --rm -p 8080:8080 --cpus=0.1 --memory=512m --env-file .env.native member-ingest-native
+curl http://localhost:8080/readyz        # {"database":"UP","status":"UP"}
+```
+
+**3. Push** (`docker login` prompts for a Docker Hub access token with Read & Write access):
+
+```
+docker login -u <dockerhub-user>
+docker tag member-ingest-native docker.io/<dockerhub-user>/member-ingest-service-innovaccer:latest
+docker push docker.io/<dockerhub-user>/member-ingest-service-innovaccer:latest
+```
+
+To be able to roll back, also push a version tag (for example, the short git hash).
+
+**4. Render, one time:** set `image.url` in `render.yaml` and create a Blueprint from it, or
+create **New → Web Service → Existing Image** with the same URL. Health check path:
+`/healthz`. Enter the variables below.
+
+**5. Every release:** build, push, then **Manual Deploy → Deploy latest reference** (or
+call the service's Deploy Hook URL). Render does not redeploy when a new image is pushed.
+
+**Native image notes**
+- Spring AOT decides at build time which classes JSON needs. A handler that returns
+  `ResponseEntity<?>` hides its body type, so register that type with
+  `@RegisterReflectionForBinding` (see `StatusController`).
+- The JVM build (`Dockerfile`, `docker compose up`) still works and is what the tests use.
+
+Set these in the Render dashboard, never in a file. See [`.env.example`](.env.example).
 
 | Variable | Value |
 |---|---|

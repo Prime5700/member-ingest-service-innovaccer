@@ -108,6 +108,17 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
+			<!-- GraalVM native image: used only with -Pnative (see Dockerfile.native). -->
+			<plugin>
+				<groupId>org.graalvm.buildtools</groupId>
+				<artifactId>native-maven-plugin</artifactId>
+				<configuration>
+					<buildArgs>
+						<!-- Run on any x86-64 host (Render's CPUs are not ours). -->
+						<buildArg>-march=compatibility</buildArg>
+					</buildArgs>
+				</configuration>
+			</plugin>
 			<!-- Runs the *IT integration tests (Testcontainers) during `mvnw verify`. -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>

@@ -5,6 +5,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 
+import org.springframework.aot.hint.annotation.RegisterReflectionForBinding;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -20,6 +21,8 @@ import com.ingest.service.auth.TenantPrincipal;
  * GET /admin/status for the admin key's own tenant. Browsers (Accept: text/html) get a
  * plain server-rendered page with no scripts; everything else gets JSON.
  */
+// ResponseEntity<?> hides the JSON type from AOT; register it for the native image.
+@RegisterReflectionForBinding(StatusReport.class)
 @RestController
 public class StatusController {
 

@@ -1,12 +1,15 @@
 services:
+  # Prebuilt GraalVM native image (Dockerfile.native), built locally and pushed to a public
+  # Docker Hub repo, so Render needs no registry credentials. Secrets come only from env vars.
+  # Render pulls the image; it does not build it (the native build needs ~5 GB RAM).
+  # New service name: Render cannot switch an existing Docker service to an image service.
   - type: web
-    name: member-ingest-service-innovaccer
-    runtime: docker
+    name: member-ingest-service-innovaccer-native
+    runtime: image
     plan: free
-    dockerfilePath: ./Dockerfile
-    dockerContext: .
+    image:
+      url: docker.io/prime5700/member-ingest-service-innovaccer:latest   # replace DOCKERHUB_USER
     healthCheckPath: /healthz        # no DB call, so a sleeping Neon never fails it
-    autoDeploy: true
     envVars:
       # Enter values in the Render dashboard. sync: false keeps them out of this file.
       - key: DB_URL                  # Neon POOLED url, jdbc:postgresql://…-pooler…/db?sslmode=require
