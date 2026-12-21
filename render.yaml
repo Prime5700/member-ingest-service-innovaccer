@@ -25,3 +25,5 @@ services:
         sync: false
       - key: LOG_FORMAT              # ecs = JSON log lines
         value: ecs
+      - key: BOOST_ENABLED           # deadline boost on /v1/outreach/todays-20
+        value: "true"

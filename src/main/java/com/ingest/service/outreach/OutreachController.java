@@ -14,8 +14,11 @@ public class OutreachController {
 
 	private final OutreachService service;
 
-	public OutreachController(OutreachService service) {
+	private final TodaysListService todays;
+
+	public OutreachController(OutreachService service, TodaysListService todays) {
 		this.service = service;
+		this.todays = todays;
 	}
 
 	/** Body is optional: {"care_manager": "...", "limit": 50}. */
@@ -23,6 +26,13 @@ public class OutreachController {
 	public PriorityList priority(@AuthenticationPrincipal TenantPrincipal principal,
 			@RequestBody(required = false) PriorityList.Request body) {
 		return service.priority(principal.tenantId(), body);
+	}
+
+	/** Top 20 per care manager. Body is optional: {"care_manager": "..."}. */
+	@PostMapping("/todays-20")
+	public TodaysList todays20(@AuthenticationPrincipal TenantPrincipal principal,
+			@RequestBody(required = false) TodaysList.Request body) {
+		return todays.todays(principal.tenantId(), body == null ? null : body.careManager());
 	}
 
 }

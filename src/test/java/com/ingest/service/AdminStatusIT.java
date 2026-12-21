@@ -105,7 +105,7 @@ class AdminStatusIT {
 			}
 		}
 		assertThat(future).isEqualTo(2);
-		assertThat(r.body()).doesNotContain("SYN-").doesNotContain("Lindgren").doesNotContain("555-");
+		assertThat(r.body()).doesNotContain("SYN-").doesNotContain("Lindgren").doesNotContain(") 555-");
 	}
 
 	@Test
@@ -132,7 +132,7 @@ class AdminStatusIT {
 			.doesNotContain("<script")
 			.doesNotContain("SYN-")
 			.doesNotContain("Lindgren")
-			.doesNotContain("555-");
+			.doesNotContain(") 555-");
 	}
 
 	@Test

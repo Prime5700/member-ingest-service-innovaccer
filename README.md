@@ -164,6 +164,28 @@ file. See [`.env.example`](.env.example).
 - A wrong merge is reversed with a `split` row in `merge_overrides` and a rebuild. No
   source record is lost, and the split survives later rebuilds.
 
+## Today's 20 and the deadline boost
+
+`POST /v1/outreach/todays-20` (reader, optional `{"care_manager": …}`) returns the top 20
+contactable members with open gaps for each care manager. It is computed at read time and
+does not affect `/v1/outreach/priority`.
+
+- **Base score:** a number that sorts exactly like the priority list. By default it is
+  `(tier + 1) * 1000 + open gaps`, plus time since contact as a fraction.
+- **Boost:** the score is multiplied by 1.5 when the run date is 0 to 30 days before the
+  gap's measure-year end (31 December). It is flat: not per gap, not tied to risk tier.
+- **Run date:** today in America/Chicago, never the snapshot or as-of date.
+- **Measure year:** the files give gaps no year, so it is the year of the member's newest
+  `snapshot_date` (an assumption).
+- While every gap is in 2026, everyone gets the same boost and the order does not change.
+
+| Variable | Default | |
+|---|---|---|
+| `BOOST_ENABLED` | `false` | `true` on the live service |
+| `BOOST_MULTIPLIER` | `1.5` | |
+| `DEADLINE_WINDOW_DAYS` | `30` | |
+| `RUN_DATE_OVERRIDE` | none | `YYYY-MM-DD`, for testing only |
+
 ## Assumptions
 
 - Risk tier 4 is the highest risk. It is configurable: `app.priority.higher-tier-is-higher-risk`.

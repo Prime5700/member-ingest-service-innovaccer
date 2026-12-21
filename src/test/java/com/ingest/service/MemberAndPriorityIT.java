@@ -253,6 +253,15 @@ class MemberAndPriorityIT {
 	}
 
 	@Test
+	void todays20BoostIsOffByDefault() throws Exception {
+		JsonNode list = ok(tenant, "/v1/outreach/todays-20", "{}");
+		assertThat(list.get("boost_enabled").asBoolean()).isFalse();
+		JsonNode first = list.get("care_managers").get(0).get("members").get(0);
+		assertThat(first.get("boost_applied").asBoolean()).isFalse();
+		assertThat(first.get("final_score")).isEqualTo(first.get("base_score"));
+	}
+
+	@Test
 	void futureContactTimesRankAfterRealContactTimes() throws Exception {
 		JsonNode list = ok(tenant, "/v1/outreach/priority", "{\"limit\":200}");
 		List<String> flagged = new ArrayList<>();

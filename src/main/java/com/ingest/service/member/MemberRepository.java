@@ -113,6 +113,23 @@ public class MemberRepository {
 		return out;
 	}
 
+	/** The newest snapshot each golden record's source records were seen in. */
+	public Map<UUID, LocalDate> newestSnapshots(UUID tenantId, Collection<UUID> goldenIds) {
+		Map<UUID, LocalDate> out = new LinkedHashMap<>();
+		if (!goldenIds.isEmpty()) {
+			jdbc.sql("""
+					SELECT golden_id, max(snapshot_date) AS newest FROM source_records
+					WHERE tenant_id = :t AND golden_id IN (:ids) GROUP BY golden_id
+					""")
+				.param("t", tenantId)
+				.param("ids", goldenIds)
+				.query((rs, n) -> out.put(rs.getObject("golden_id", UUID.class),
+						rs.getObject("newest", LocalDate.class)))
+				.list();
+		}
+		return out;
+	}
+
 	private static GoldenRow row(ResultSet rs, int n) throws SQLException {
 		List<MemberView.GapView> gaps = new ArrayList<>();
 		for (JsonNode g : JSON.readTree(rs.getString("gaps")).values()) {

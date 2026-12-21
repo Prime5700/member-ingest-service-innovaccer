@@ -57,6 +57,13 @@ app:
   readyz-timeout-seconds: 3
   # Times after this date are kept but flagged, and ignored when picking winners and ranking.
   as-of-date: ${AS_OF_DATE:2026-12-17}
+  # Run date for the deadline boost: today in America/Chicago unless overridden (testing).
+  run-date-override: ${RUN_DATE_OVERRIDE:}
+  # todays-20 only: score x multiplier when the measure year ends within the window.
+  boost:
+    enabled: ${BOOST_ENABLED:false}
+    multiplier: ${BOOST_MULTIPLIER:1.5}
+    deadline-window-days: ${DEADLINE_WINDOW_DAYS:30}
   ingest:
     max-body-bytes: 10485760   # 10 MiB per request
   # Call list order: criteria applied in turn, then golden_id. Change here, not in code.
